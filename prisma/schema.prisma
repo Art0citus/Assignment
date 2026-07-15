@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Models 
+model Player {
+  id          Int        @id @default(autoincrement())
+  name        String
+  email       String     @unique
+  country     String
+  createdAt   DateTime   @default(now())
+
+  registrations Registration[]
+  scores        Score[]
+}
+
+model Tournament {
+  id          Int         @id @default(autoincrement())
+  name        String
+  maxPlayers  Int
+  createdAt   DateTime    @default(now())
+
+  registrations Registration[]
+  scores        Score[]
+}
+
+model Registration {
+  playerId     Int
+  tournamentId Int
+  registeredAt DateTime    @default(now())
+
+  player       Player      @relation(fields: [playerId], references: [id])
+  tournament   Tournament  @relation(fields: [tournamentId], references: [id])
+
+  @@id([playerId, tournamentId])
+}
+
+model Score {
+  playerId     Int
+  tournamentId Int
+  score        Int
+
+  updatedAt    DateTime    @updatedAt
+
+  player       Player      @relation(fields: [playerId], references: [id])
+  tournament   Tournament  @relation(fields: [tournamentId], references: [id])
+
+  @@id([playerId, tournamentId])
+}
